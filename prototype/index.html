@@ -190,6 +190,7 @@ function lesson(l){
     <nav class="pn">${prev?`<a href="#${prev.id}"><small>Previous</small>${prev.num} ${prev.title}</a>`:`<a href="#home"><small>Previous</small>Introduction</a>`}
       ${nxt?`<a class="nx" href="#${nxt.id}"><small>Next</small>${nxt.num} ${nxt.title}</a>`:`<a class="nx" href="#home"><small>Back to</small>Introduction</a>`}</nav>`;
 
+  app.querySelectorAll("pre.rs").forEach(p=>{p.innerHTML=hl(p.textContent)});
   const qfb=document.getElementById("qfb"),ffb=document.getElementById("ffb");
   const showQ=j=>{
     document.querySelectorAll(".opt").forEach(b=>{b.classList.remove("right","wrong");const k=+b.dataset.j;if(k===l.quiz.a&&j===l.quiz.a)b.classList.add("right");else if(k===j)b.classList.add("wrong")});
