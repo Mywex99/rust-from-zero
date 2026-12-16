@@ -228,6 +228,7 @@ function lesson(l){
       const err=(j.stderr||"").split("\n").filter(x=>!/^\s*(Compiling|Finished|Running) /.test(x)).join("\n").trim();
       res.className="res "+(j.success?"good":"fail");
       res.innerHTML=j.success?`<div class="rh">Output</div><pre>${esc(j.stdout||"(nothing printed)")}</pre>${err?`<div class="rh">Messages</div><pre>${esc(err)}</pre>`:""}`
+        :/panicked at/.test(err)?`<div class="rh">The program compiled and started, then crashed (it panicked).</div>${j.stdout?`<div class="rh">Output before the crash</div><pre>${esc(j.stdout)}</pre>`:""}<div class="rh">The crash message</div><pre>${esc(err)}</pre>`
         :`<div class="rh">The compiler stopped. Read its message: it usually says exactly what to fix.</div><pre>${esc(err||j.stdout||"")}</pre>`;
     }catch(e){
       res.className="res fail";
