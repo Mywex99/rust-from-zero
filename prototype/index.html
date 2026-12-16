@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rust from zero</title>
-<meta name="claude:search" content="A clickable prototype of a Rust course for people who have never programmed, laid out like a programming book: a chapter sidebar on the left and plain reading pages. Each lesson has an explanation, a code example that opens in the Rust Playground, a quiz and a fix-the-code blank. Shows an 11-module path with four sample lessons: what a program is, variables, ownership and references. Similar to an online programming book or a mini Rustlings.">
+<meta name="claude:search" content="A Rust course for people who have never programmed, laid out like a programming book: a chapter sidebar on the left and plain reading pages. Each lesson has an explanation, a code example that opens in the Rust Playground, a quiz and a fix-the-code blank. Follows an 11-module path from installing Rust to a small command-line to-do app. Similar to an online programming book or a mini Rustlings.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Fira+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +57,7 @@ pre code{background:none;padding:0;font-size:inherit}
 .res{border:1px solid var(--line);border-radius:4px;margin:10px 0 0;padding:4px 14px 2px}
 .res.good{border-left:4px solid var(--ok)}.res.fail{border-left:4px solid var(--bad)}
 .res .rh{font-size:15px;color:var(--mute);margin-top:6px}.res pre{margin:6px 0 10px;border:0;background:none;padding:0}
-.tools .run{background:var(--rust);border-color:var(--rust);color:#fff}.tools .run:disabled{opacity:.6}
+.tools .run{background:var(--rust);border-color:var(--rust);color:#fff}.tools .run:disabled{opacity:.6}.tools [hidden]{display:none}
 #ex{padding-top:46px}#ex:focus{outline:2px solid var(--link);outline-offset:0}
 .out{font-size:15px;color:var(--mute);margin-top:-6px}
 .note,blockquote{margin:18px 0;padding:4px 18px;border-left:4px solid var(--rust);background:var(--side)}
@@ -94,113 +94,32 @@ td:first-child{color:var(--rust);font-weight:700;width:2.5em}
 <div class="shell">
 <aside id="toc"></aside>
 <main><div class="page" id="app"></div>
-<p class="proto page">Prototype for feedback. Sample lessons written for this mock-up; progress is saved only in this browser.</p></main>
+<p class="proto page">Work in progress: new lessons are added module by module. Your progress is saved only in this browser.</p></main>
 </div>
+<script src="lessons/m01.js"></script>
+<script src="lessons/m02.js"></script>
+<script src="lessons/m03.js"></script>
+<script src="lessons/m04.js"></script>
+<script src="lessons/m05.js"></script>
 <script>
 {
 const M=[
-["Getting set up","Install Rust, run Hello World, use cargo",["program","1.2 Installing Rust","1.3 Hello, world with cargo"]],
-["First programs","Variables, types, functions, comments",["variables","2.2 Basic types","2.3 Functions","2.4 Reading input and comments"]],
-["Making decisions and repeating","if/else, loops, a first game",["3.1 if and else","3.2 Loops","3.3 A first game"]],
-["Ownership","Who owns a value, and when it is freed",["4.1 Stack and heap, in plain words","ownership","4.3 Clone and Copy"]],
-["Borrowing and slices","Use values without taking them",["borrowing","5.2 Mutable references","5.3 Slices"]],
-["Structs","Model data and add methods",[]],["Enums and pattern matching","Model choices, Option and match",[]],
-["Collections","Vec, String and HashMap",[]],["Error handling","Result, the ? operator, avoiding crashes",[]],
-["Traits and generics","Share behaviour across types",[]],["Final project","Build a command-line to-do app",[]]
+["Getting set up","Install Rust, run Hello World, use cargo",[["program","1.1 What is a program?"],["install","1.2 Installing Rust"],["hello-cargo","1.3 Hello, world with cargo"]]],
+["First programs","Variables, types, functions, comments",[["variables","2.1 Variables and mutability"],["types","2.2 Basic types"],["functions","2.3 Functions"],["input","2.4 Reading input and comments"]]],
+["Making decisions and repeating","if/else, loops, a first game",[["if-else","3.1 if and else"],["loops","3.2 Loops"],["guessing-game","3.3 A first game"]]],
+["Ownership","Who owns a value, and when it is freed",[["stack-heap","4.1 Stack and heap, in plain words"],["ownership","4.2 The three ownership rules"],["clone-copy","4.3 Clone and Copy"]]],
+["Borrowing and slices","Use values without taking them",[["borrowing","5.1 References"],["mut-refs","5.2 Mutable references"],["slices","5.3 Slices"]]],
+["Structs","Model data and add methods",[["structs","6.1 Defining structs"],["methods","6.2 Methods"],["debug-print","6.3 Printing and debugging structs"]]],
+["Enums and pattern matching","Model choices, Option and match",[["enums","7.1 Enums"],["match","7.2 match"],["option","7.3 Option instead of null"]]],
+["Collections","Vec, String and HashMap",[["vectors","8.1 Vectors"],["strings","8.2 Strings in depth"],["hashmaps","8.3 HashMaps"]]],
+["Error handling","Result, the ? operator, avoiding crashes",[["panic","9.1 panic! and when it is fine"],["result","9.2 Result"],["question-mark","9.3 The ? operator"]]],
+["Traits and generics","Share behaviour across types",[["traits","10.1 Traits"],["generics","10.2 Generics"],["std-traits","10.3 Useful standard traits"]]],
+["Final project","Build a command-line to-do app",[["todo-model","11.1 To-do app: model the data"],["todo-commands","11.2 To-do app: commands and errors"],["todo-save","11.3 To-do app: save and polish"]]]
 ];
-const L=[
-{id:"program",num:"1.1",title:"What is a program?",mins:10,
-explain:`<p>A <b>program</b> is a list of instructions for a computer. The computer does exactly what the instructions say, in order, very fast, and never guesses what you meant.</p>
-<p>You write those instructions as text in a file. That text is called <b>source code</b>. Rust source code lives in files that end in <code>.rs</code>.</p>
-<p>The computer can't read Rust directly. A tool called the <b>compiler</b> translates your source code into an <b>executable</b>: a file the computer can run. Rust's compiler is very strict and very helpful. When something is wrong it stops and tells you what and where, often with a suggested fix.</p>
-<div class="note"><p><b>Think of a recipe.</b> Source code is the recipe written in Rust. The compiler is a translator who checks the recipe makes sense before handing it to the cook (the computer).</p></div>
-<h3>Your first program</h3>
-<p>The example on the right is the classic first program. Every Rust program starts running at <code>fn main()</code>. The line inside it, <code>println!</code>, prints a line of text on the screen. Press <b>Run in Rust Playground</b> to try it in your browser, with nothing to install.</p>
-<p>The <b>terminal</b> is a window where you type commands instead of clicking. In lesson 1.2 you'll use it to install Rust on your own computer.</p>`,
-code:`// Lines starting with // are comments.
-// The computer ignores them; they are notes for people.
+const key=n=>n.split(".").map(Number);
+const L=(window.LESSONS||[]).slice().sort((a,b)=>{const x=key(a.num),y=key(b.num);return x[0]-y[0]||x[1]-y[1]});
 
-fn main() {
-    println!("Hello, world!");
-    println!("I am learning Rust.");
-}`,out:"Hello, world!  /  I am learning Rust.",
-quiz:{q:"What does the compiler do?",code:"",opts:["It runs your program faster","It checks your source code and turns it into a program the computer can run","It writes the code for you"],a:1,
-why:"The compiler translates Rust source code into an executable, and stops with a helpful message if something is wrong."},
-fill:{q:"Fill the blank so the program prints Hi.",code:`fn main() {
-    ____!("Hi");
-}`,a:["println"],why:"println!(\"Hi\"); prints Hi and moves to a new line."}},
-
-{id:"variables",num:"2.1",title:"Variables and mutability",mins:10,
-explain:`<p>A <b>variable</b> is a labelled box that holds a value, like a number or some text. You make one with <code>let</code>, give it a name, and put a value in it with <code>=</code>.</p>
-<p>Here is the Rust surprise: once a box is filled, it is <b>locked</b>. You can't put a new value in it. This is called being <i>immutable</i>, and it is on purpose. Many bugs happen when a value changes somewhere you didn't expect.</p>
-<p>When you do want a value to change, add the word <code>mut</code> (short for mutable, meaning changeable). Now anyone reading your code knows to keep an eye on it.</p>
-<div class="note"><p><b>Inside println!</b>, each pair of curly braces <code>{}</code> is a gap that gets filled with the next value after the comma.</p></div>
-<h3>Shadowing</h3>
-<p>You can write <code>let</code> again with the same name. That doesn't change the old box; it makes a brand-new box that hides the old one. This is called <i>shadowing</i>.</p>`,
-code:`fn main() {
-    let apples = 3;        // locked box
-    let mut coins = 0;     // changeable box
-
-    coins = coins + 5;
-    coins += 1;            // short for coins = coins + 1
-
-    let apples = apples * 2;   // a new box called apples
-    println!("{} apples, {} coins", apples, coins);
-}`,out:"6 apples, 6 coins",
-quiz:{q:"What happens when Rust compiles this?",code:`let score = 10;
-score = 20;`,opts:["It works, and score becomes 20","The compiler stops: score is not mut, so it can't change","It works, but crashes when it runs"],a:1,
-why:"Without mut, score is locked. The compiler catches it before the program ever runs."},
-fill:{q:"Add one word so this compiles.",code:`let ____ total = 0;
-total += 5;`,a:["mut"],why:"let mut total = 0; makes total changeable."}},
-
-{id:"ownership",num:"4.2",title:"The three ownership rules",mins:12,
-explain:`<p>Every program uses the computer's memory to keep its values. Memory must be given back when a value is no longer needed, or the program slowly fills up the machine.</p>
-<p>Many languages clean up with a background helper (a "garbage collector"). Others make you clean up by hand, which is easy to get wrong. Rust uses a third way, <b>ownership</b>, checked by the compiler:</p>
-<ol><li>Each value has one <b>owner</b>, a variable.</li><li>There is only one owner at a time.</li><li>When the owner's block ends (its closing <code>}</code>), the value is cleaned up.</li></ol>
-<p>So when you write <code>let s2 = s1;</code> with a <code>String</code>, the text <b>moves</b> to <code>s2</code>. <code>s1</code> is now an empty label, and Rust won't let you use it.</p>
-<div class="note"><p><b>Think of a house key.</b> If you hand your only key to a friend, you can't open the door any more. To both have one, you need to cut a copy: <code>.clone()</code>.</p></div>
-<p>Small simple values, like whole numbers, are copied instead of moved, so both variables stay usable. You'll see why in lesson 4.3.</p>`,
-code:`fn main() {
-    let s1 = String::from("hello");
-    let s2 = s1;            // the text moves to s2
-    // println!("{}", s1);  // error: s1 was moved
-
-    let s3 = s2.clone();    // cut a copy of the key
-    println!("{} and {}", s2, s3);
-}   // block ends: s2 and s3 are cleaned up here`,out:"hello and hello",
-quiz:{q:"Why does this fail to compile?",code:`let a = String::from("hi");
-let b = a;
-println!("{}", a);`,opts:["Text can't be printed with {}","a moved into b, so a can't be used any more","b was never used"],a:1,
-why:"After let b = a; the String belongs to b. Using a gives the error \"borrow of moved value\"."},
-fill:{q:"Fill the blank so both variables stay usable.",code:`let a = String::from("hi");
-let b = a.____();
-println!("{} {}", a, b);`,a:["clone"],why:"a.clone() makes a separate copy, so a keeps its own String."}},
-
-{id:"borrowing",num:"5.1",title:"References",mins:12,
-explain:`<p>Moving a value every time you use it in a function would be annoying: you'd keep losing it. Instead you can <b>lend</b> it. In Rust this is called <b>borrowing</b>, and you write it with <code>&amp;</code> in front of the name.</p>
-<p><code>&amp;word</code> means "a reference to word": permission to look at it. The function reads the value, and when it is done, <code>word</code> is still yours.</p>
-<p>In the function's list of inputs, <code>s: &amp;String</code> means "s is a borrowed String, not an owned one".</p>
-<div class="note"><p><b>Think of lending a book.</b> A friend can read it, but it is still your book, and you get it back. They can't throw it away or write in it.</p></div>
-<p>Changing a borrowed value needs a special kind of reference, <code>&amp;mut</code>. That is lesson 5.2.</p>`,
-code:`fn count_letters(s: &String) -> usize {
-    s.len()               // read it, don't take it
-}
-
-fn main() {
-    let word = String::from("rust");
-    let n = count_letters(&word);   // lend word
-    println!("{} has {} letters", word, n);   // still ours
-}`,out:"rust has 4 letters",
-quiz:{q:"After count_letters(&word), can main still use word?",code:"",opts:["No, the function now owns it","Yes, it was only borrowed, so main still owns it","Only if you call .clone() first"],a:1,
-why:"&word lends the value. Ownership never left main."},
-fill:{q:"Borrow word instead of moving it.",code:`fn count_letters(s: &String) -> usize { s.len() }
-
-let word = String::from("crab");
-let n = count_letters(____word);
-println!("{} {}", word, n);`,a:["&"],why:"count_letters(&word) lends word, so it is still yours afterwards."}}
-];
-
-const K=new Set("fn let mut pub struct enum impl match if else for while loop return use mod as ref move true false String usize i32 u8 f64".split(" "));
+const K=new Set("fn let mut pub struct enum impl trait match if else for while loop break continue in return use mod as ref move where dyn self Self true false Some None Ok Err String str usize i32 i64 u8 u32 u64 f32 f64 bool char Vec Option Result".split(" "));
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function hl(src){
   return src.split("\n").map(line=>{
@@ -218,13 +137,13 @@ const save=()=>{try{localStorage.setItem("rfz",JSON.stringify(S))}catch(e){}};
 const byId=Object.fromEntries(L.map(l=>[l.id,l]));
 const done=id=>S[id]&&S[id].q&&S[id].f;
 const app=document.getElementById("app");
-const prog=()=>{document.getElementById("prog").textContent=`${L.filter(l=>done(l.id)).length} of ${L.length} sample lessons done`};
+const prog=()=>{document.getElementById("prog").textContent=`${L.filter(l=>done(l.id)).length} of ${L.length} lessons done`};
 
 function toc(cur){
   let h=`<a class="brand" href="#home">Rust <span>from zero</span></a><div class="prog" id="prog"></div><ol><li class="intro"><a href="#home"${cur?"":' style="color:var(--rust);font-weight:700"'}>Introduction</a></li>`;
   M.forEach((m,i)=>{h+=`<li class="m"><b>${i+1}.</b>${m[0]}</li>`;
-    m[2].forEach(x=>{const l=byId[x];
-      if(!l){const [n,...t]=x.split(" ");h+=`<li class="l"><span>${n} ${t.join(" ")}</span></li>`}
+    m[2].forEach(([x,t])=>{const l=byId[x];
+      if(!l){h+=`<li class="l"><span>${t}</span></li>`}
       else h+=`<li class="l"><a href="#${l.id}" class="${l===cur?"cur ":""}${done(l.id)?"d":""}">${l.num} ${l.title}</a></li>`})});
   document.getElementById("toc").innerHTML=h+"</ol>";
 }
@@ -244,7 +163,7 @@ function home(){
 <span class="c">$</span> todo done 1
 <span class="ok2">Done</span>: buy milk</pre>
   <h2>The course map</h2>
-  <p>Eleven modules, about 48 hours in total. Each one uses everything before it. Four sample lessons are open in this prototype; they're marked in the contents on the left.</p>
+  <p>Eleven modules, about 48 hours in total. Each one uses everything before it. ${L.length} lessons are open so far; they're the links in the contents on the left.</p>
   <div class="scroll"><table><thead><tr><th>#</th><th>Module</th><th>After it, you can</th></tr></thead><tbody>
   ${M.map((m,i)=>`<tr><td>${i+1}</td><td>${m[0]}</td><td>${m[1]}</td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -260,6 +179,7 @@ function lesson(l){
     <div class="codewrap"><pre id="ex" contenteditable="plaintext-only" spellcheck="false" aria-label="Example code, editable">${hl(l.code)}</pre><div class="tools"><button id="copy">Copy</button><button id="reset" hidden>Reset</button><button id="run" class="run">Run ▶</button></div></div>
     <p class="out">You can edit the code above and run it again.</p>
     <div id="res" class="res" aria-live="polite" hidden></div>
+    ${l.task?`<section class="box"><header>Your turn<small>Exercise</small></header><div>${l.task}</div></section>`:""}
     <h2>Check yourself</h2>
     <section class="box"><header>Question<small>${st.q?"Answered":"Pick one"}</small></header><div><p>${l.quiz.q}</p>${l.quiz.code?`<pre>${hl(l.quiz.code)}</pre>`:""}
       <div class="opts" id="opts">${l.quiz.opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div>
@@ -268,7 +188,7 @@ function lesson(l){
       <form class="fill" id="fill"><label for="ans">Blank =</label><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" value="${st.f?esc(l.fill.a[0]):""}"><button class="btn" type="submit">Check</button></form>
       <p class="fb" id="ffb" aria-live="polite"></p></div></section>
     <nav class="pn">${prev?`<a href="#${prev.id}"><small>Previous</small>${prev.num} ${prev.title}</a>`:`<a href="#home"><small>Previous</small>Introduction</a>`}
-      ${nxt?`<a class="nx" href="#${nxt.id}"><small>Next sample</small>${nxt.num} ${nxt.title}</a>`:`<a class="nx" href="#home"><small>Back to</small>Introduction</a>`}</nav>`;
+      ${nxt?`<a class="nx" href="#${nxt.id}"><small>Next</small>${nxt.num} ${nxt.title}</a>`:`<a class="nx" href="#home"><small>Back to</small>Introduction</a>`}</nav>`;
 
   const qfb=document.getElementById("qfb"),ffb=document.getElementById("ffb");
   const showQ=j=>{
