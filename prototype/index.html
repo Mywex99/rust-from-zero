@@ -94,7 +94,7 @@ td:first-child{color:var(--rust);font-weight:700;width:2.5em}
 <div class="shell">
 <aside id="toc"></aside>
 <main><div class="page" id="app"></div>
-<p class="proto page">Work in progress: new lessons are added module by module. Your progress is saved only in this browser.</p></main>
+<p class="proto page">Your progress is saved only in this browser.</p></main>
 </div>
 <script src="lessons/m01.js"></script>
 <script src="lessons/m02.js"></script>
@@ -169,7 +169,7 @@ function home(){
 <span class="c">$</span> todo done 1
 <span class="ok2">Done</span>: buy milk</pre>
   <h2>The course map</h2>
-  <p>Eleven modules, about 48 hours in total. Each one uses everything before it. ${L.length} lessons are open so far; they're the links in the contents on the left.</p>
+  <p>Eleven modules, about 48 hours in total. Each one uses everything before it. All ${L.length} lessons are in the contents on the left. Each one has a small exercise to do on your own computer.</p>
   <div class="scroll"><table><thead><tr><th>#</th><th>Module</th><th>After it, you can</th></tr></thead><tbody>
   ${M.map((m,i)=>`<tr><td>${i+1}</td><td>${m[0]}</td><td>${m[1]}</td></tr>`).join("")}</tbody></table></div>`;
 }
