@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust from zero</title>
+<meta name="claude:search" content="A clickable prototype of a Rust course for people who have never programmed, laid out like a programming book: a chapter sidebar on the left and plain reading pages. Each lesson has an explanation, a code example that opens in the Rust Playground, a quiz and a fix-the-code blank. Shows an 11-module path with four sample lessons: what a program is, variables, ownership and references. Similar to an online programming book or a mini Rustlings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Fira+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141617);--ink:light-dark(#262625,#c9ced3);--mute:light-dark(#6e6e6a,#8d969e);
+--side:light-dark(#f6f5f2,#1b1e20);--line:light-dark(#e2e0da,#2c3134);
+--rust:light-dark(#b7410e,#e8743b);--link:light-dark(#2b79a2,#68a8d0);
+--codebg:light-dark(#f5f4f1,#1d1f21);--k:light-dark(#8959a8,#c397d8);--s:light-dark(#718c00,#b9ca4a);--n:light-dark(#c82829,#e78c45);--m:light-dark(#3e999f,#70c0b1);--cm:light-dark(#8e908c,#7c8389);
+--ok:light-dark(#2d7d32,#7cc47f);--bad:light-dark(#c62828,#ef8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.7 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100%}
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 0 40px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:block;padding:0 22px 14px;font:28px/1.1 "Alfa Slab One",Georgia,serif;color:var(--ink)}
+.brand span{color:var(--rust)}
+.brand:hover{text-decoration:none}
+aside .prog{padding:0 22px 14px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:10px}
+aside ol{list-style:none;margin:0;padding:0}
+aside li{font-size:15px;line-height:1.4}
+aside .m{padding:8px 22px 2px;color:var(--ink);font-weight:500}
+aside .m b{color:var(--mute);font-weight:400;margin-right:6px}
+aside .l a,aside .l span{display:block;padding:4px 22px 4px 46px;color:var(--ink)}
+aside .l span{color:var(--mute)}
+aside .l a.cur{color:var(--rust);font-weight:700}
+aside .l a.d::after{content:" ✓";color:var(--ok)}
+aside .intro a{display:block;padding:4px 22px;color:var(--ink)}
+.bar{display:none}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:5;transform:translateX(-100%);transition:transform .2s}
+body.open aside{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:4}
+.bar .brand{padding:0;font-size:22px}}
+main{padding:28px max(5vw,16px) 60px}
+.page{max-width:760px;margin:0 auto}
+h1{font:clamp(32px,5vw,44px)/1.1 "Alfa Slab One",Georgia,serif;margin:6px 0 20px;letter-spacing:.2px}
+h2{font-size:26px;line-height:1.25;margin:40px 0 10px;font-weight:700}
+h3{font-size:19px;margin:28px 0 6px;font-weight:700}
+p,li{max-width:70ch}
+code{font:.88em "Source Code Pro",ui-monospace,monospace;background:var(--codebg);padding:1px 5px;border-radius:3px}
+pre{overflow-x:auto;background:var(--codebg);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:14px 0;font:15px/1.55 "Source Code Pro",ui-monospace,monospace}
+pre code{background:none;padding:0;font-size:inherit}
+.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--cm);font-style:italic}.n{color:var(--n)}.mc{color:var(--m)}.ok2{color:var(--ok);font-weight:600}
+.crumbs{font-size:15px;color:var(--mute)}
+.codewrap{position:relative}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.tools button,.tools a{font:14px "Fira Sans",sans-serif;padding:4px 10px;min-height:32px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center}
+.tools a:hover{text-decoration:none;border-color:var(--rust)}
+.res{border:1px solid var(--line);border-radius:4px;margin:10px 0 0;padding:4px 14px 2px}
+.res.good{border-left:4px solid var(--ok)}.res.fail{border-left:4px solid var(--bad)}
+.res .rh{font-size:15px;color:var(--mute);margin-top:6px}.res pre{margin:6px 0 10px;border:0;background:none;padding:0}
+.tools .run{background:var(--rust);border-color:var(--rust);color:#fff}.tools .run:disabled{opacity:.6}
+#ex{padding-top:46px}#ex:focus{outline:2px solid var(--link);outline-offset:0}
+.out{font-size:15px;color:var(--mute);margin-top:-6px}
+.note,blockquote{margin:18px 0;padding:4px 18px;border-left:4px solid var(--rust);background:var(--side)}
+.note p{margin:10px 0}
+.box{border:1px solid var(--line);border-radius:4px;margin:22px 0;overflow:hidden}
+.box>header{background:var(--side);padding:8px 16px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.box>header small{font-weight:400;color:var(--mute);font-size:14px}
+.box>div{padding:4px 16px 14px}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;font:16px/1.4 "Fira Sans",sans-serif;min-height:44px;padding:9px 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--rust)}
+.opt.right{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.fb{min-height:1.6em;margin:6px 0 0;font-size:16px}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.fill{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fill input{font:16px "Source Code Pro",monospace;min-height:44px;padding:8px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:10em}
+.btn{font:500 16px "Fira Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:4px;border:1px solid var(--rust);background:var(--rust);color:#fff;cursor:pointer}
+.menu{font:500 15px "Fira Sans",sans-serif;min-height:40px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.pn{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+.pn a{display:block}.pn small{display:block;color:var(--mute);font-size:14px}
+.pn .nx{text-align:right;margin-left:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:14px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom-width:2px}
+td:first-child{color:var(--rust);font-weight:700;width:2.5em}
+.scroll{overflow-x:auto}
+.proto{font-size:14px;color:var(--mute);margin-top:40px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><button class="menu" id="menu" aria-controls="toc" aria-expanded="false">Contents</button><a class="brand" href="#home">Rust <span>from zero</span></a></div>
+<div class="shell">
+<aside id="toc"></aside>
+<main><div class="page" id="app"></div>
+<p class="proto page">Prototype for feedback. Sample lessons written for this mock-up; progress is saved only in this browser.</p></main>
+</div>
+<script>
+{
+const M=[
+["Getting set up","Install Rust, run Hello World, use cargo",["program","1.2 Installing Rust","1.3 Hello, world with cargo"]],
+["First programs","Variables, types, functions, comments",["variables","2.2 Basic types","2.3 Functions","2.4 Reading input and comments"]],
+["Making decisions and repeating","if/else, loops, a first game",["3.1 if and else","3.2 Loops","3.3 A first game"]],
+["Ownership","Who owns a value, and when it is freed",["4.1 Stack and heap, in plain words","ownership","4.3 Clone and Copy"]],
+["Borrowing and slices","Use values without taking them",["borrowing","5.2 Mutable references","5.3 Slices"]],
+["Structs","Model data and add methods",[]],["Enums and pattern matching","Model choices, Option and match",[]],
+["Collections","Vec, String and HashMap",[]],["Error handling","Result, the ? operator, avoiding crashes",[]],
+["Traits and generics","Share behaviour across types",[]],["Final project","Build a command-line to-do app",[]]
+];
+const L=[
+{id:"program",num:"1.1",title:"What is a program?",mins:10,
+explain:`<p>A <b>program</b> is a list of instructions for a computer. The computer does exactly what the instructions say, in order, very fast, and never guesses what you meant.</p>
+<p>You write those instructions as text in a file. That text is called <b>source code</b>. Rust source code lives in files that end in <code>.rs</code>.</p>
+<p>The computer can't read Rust directly. A tool called the <b>compiler</b> translates your source code into an <b>executable</b>: a file the computer can run. Rust's compiler is very strict and very helpful. When something is wrong it stops and tells you what and where, often with a suggested fix.</p>
+<div class="note"><p><b>Think of a recipe.</b> Source code is the recipe written in Rust. The compiler is a translator who checks the recipe makes sense before handing it to the cook (the computer).</p></div>
+<h3>Your first program</h3>
+<p>The example on the right is the classic first program. Every Rust program starts running at <code>fn main()</code>. The line inside it, <code>println!</code>, prints a line of text on the screen. Press <b>Run in Rust Playground</b> to try it in your browser, with nothing to install.</p>
+<p>The <b>terminal</b> is a window where you type commands instead of clicking. In lesson 1.2 you'll use it to install Rust on your own computer.</p>`,
+code:`// Lines starting with // are comments.
+// The computer ignores them; they are notes for people.
+
+fn main() {
+    println!("Hello, world!");
+    println!("I am learning Rust.");
+}`,out:"Hello, world!  /  I am learning Rust.",
+quiz:{q:"What does the compiler do?",code:"",opts:["It runs your program faster","It checks your source code and turns it into a program the computer can run","It writes the code for you"],a:1,
+why:"The compiler translates Rust source code into an executable, and stops with a helpful message if something is wrong."},
+fill:{q:"Fill the blank so the program prints Hi.",code:`fn main() {
+    ____!("Hi");
+}`,a:["println"],why:"println!(\"Hi\"); prints Hi and moves to a new line."}},
+
+{id:"variables",num:"2.1",title:"Variables and mutability",mins:10,
+explain:`<p>A <b>variable</b> is a labelled box that holds a value, like a number or some text. You make one with <code>let</code>, give it a name, and put a value in it with <code>=</code>.</p>
+<p>Here is the Rust surprise: once a box is filled, it is <b>locked</b>. You can't put a new value in it. This is called being <i>immutable</i>, and it is on purpose. Many bugs happen when a value changes somewhere you didn't expect.</p>
+<p>When you do want a value to change, add the word <code>mut</code> (short for mutable, meaning changeable). Now anyone reading your code knows to keep an eye on it.</p>
+<div class="note"><p><b>Inside println!</b>, each pair of curly braces <code>{}</code> is a gap that gets filled with the next value after the comma.</p></div>
+<h3>Shadowing</h3>
+<p>You can write <code>let</code> again with the same name. That doesn't change the old box; it makes a brand-new box that hides the old one. This is called <i>shadowing</i>.</p>`,
+code:`fn main() {
+    let apples = 3;        // locked box
+    let mut coins = 0;     // changeable box
+
+    coins = coins + 5;
+    coins += 1;            // short for coins = coins + 1
+
+    let apples = apples * 2;   // a new box called apples
+    println!("{} apples, {} coins", apples, coins);
+}`,out:"6 apples, 6 coins",
+quiz:{q:"What happens when Rust compiles this?",code:`let score = 10;
+score = 20;`,opts:["It works, and score becomes 20","The compiler stops: score is not mut, so it can't change","It works, but crashes when it runs"],a:1,
+why:"Without mut, score is locked. The compiler catches it before the program ever runs."},
+fill:{q:"Add one word so this compiles.",code:`let ____ total = 0;
+total += 5;`,a:["mut"],why:"let mut total = 0; makes total changeable."}},
+
+{id:"ownership",num:"4.2",title:"The three ownership rules",mins:12,
+explain:`<p>Every program uses the computer's memory to keep its values. Memory must be given back when a value is no longer needed, or the program slowly fills up the machine.</p>
+<p>Many languages clean up with a background helper (a "garbage collector"). Others make you clean up by hand, which is easy to get wrong. Rust uses a third way, <b>ownership</b>, checked by the compiler:</p>
+<ol><li>Each value has one <b>owner</b>, a variable.</li><li>There is only one owner at a time.</li><li>When the owner's block ends (its closing <code>}</code>), the value is cleaned up.</li></ol>
+<p>So when you write <code>let s2 = s1;</code> with a <code>String</code>, the text <b>moves</b> to <code>s2</code>. <code>s1</code> is now an empty label, and Rust won't let you use it.</p>
+<div class="note"><p><b>Think of a house key.</b> If you hand your only key to a friend, you can't open the door any more. To both have one, you need to cut a copy: <code>.clone()</code>.</p></div>
+<p>Small simple values, like whole numbers, are copied instead of moved, so both variables stay usable. You'll see why in lesson 4.3.</p>`,
+code:`fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;            // the text moves to s2
+    // println!("{}", s1);  // error: s1 was moved
+
+    let s3 = s2.clone();    // cut a copy of the key
+    println!("{} and {}", s2, s3);
+}   // block ends: s2 and s3 are cleaned up here`,out:"hello and hello",
+quiz:{q:"Why does this fail to compile?",code:`let a = String::from("hi");
+let b = a;
+println!("{}", a);`,opts:["Text can't be printed with {}","a moved into b, so a can't be used any more","b was never used"],a:1,
+why:"After let b = a; the String belongs to b. Using a gives the error \"borrow of moved value\"."},
+fill:{q:"Fill the blank so both variables stay usable.",code:`let a = String::from("hi");
+let b = a.____();
+println!("{} {}", a, b);`,a:["clone"],why:"a.clone() makes a separate copy, so a keeps its own String."}},
+
+{id:"borrowing",num:"5.1",title:"References",mins:12,
+explain:`<p>Moving a value every time you use it in a function would be annoying: you'd keep losing it. Instead you can <b>lend</b> it. In Rust this is called <b>borrowing</b>, and you write it with <code>&amp;</code> in front of the name.</p>
+<p><code>&amp;word</code> means "a reference to word": permission to look at it. The function reads the value, and when it is done, <code>word</code> is still yours.</p>
+<p>In the function's list of inputs, <code>s: &amp;String</code> means "s is a borrowed String, not an owned one".</p>
+<div class="note"><p><b>Think of lending a book.</b> A friend can read it, but it is still your book, and you get it back. They can't throw it away or write in it.</p></div>
+<p>Changing a borrowed value needs a special kind of reference, <code>&amp;mut</code>. That is lesson 5.2.</p>`,
+code:`fn count_letters(s: &String) -> usize {
+    s.len()               // read it, don't take it
+}
+
+fn main() {
+    let word = String::from("rust");
+    let n = count_letters(&word);   // lend word
+    println!("{} has {} letters", word, n);   // still ours
+}`,out:"rust has 4 letters",
+quiz:{q:"After count_letters(&word), can main still use word?",code:"",opts:["No, the function now owns it","Yes, it was only borrowed, so main still owns it","Only if you call .clone() first"],a:1,
+why:"&word lends the value. Ownership never left main."},
+fill:{q:"Borrow word instead of moving it.",code:`fn count_letters(s: &String) -> usize { s.len() }
+
+let word = String::from("crab");
+let n = count_letters(____word);
+println!("{} {}", word, n);`,a:["&"],why:"count_letters(&word) lends word, so it is still yours afterwards."}}
+];
+
+const K=new Set("fn let mut pub struct enum impl match if else for while loop return use mod as ref move true false String usize i32 u8 f64".split(" "));
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(src){
+  return src.split("\n").map(line=>{
+    let c="",i=line.indexOf("//");
+    if(i>=0){c=`<span class="c">${esc(line.slice(i))}</span>`;line=line.slice(0,i)}
+    return line.split(/("[^"]*")/).map(p=>p.startsWith('"')?`<span class="s">${esc(p)}</span>`:
+      esc(p).replace(/\b([A-Za-z_][A-Za-z0-9_]*!?)\b(!?)/g,(m,w,b)=>K.has(w)?`<span class="k">${w}</span>`+b:/!$/.test(w+b)?`<span class="mc">${w}${b}</span>`:m)
+        .replace(/\b(\d+)\b/g,'<span class="n">$1</span>')).join("")+c;
+  }).join("\n");
+}
+
+let S={};
+try{S=JSON.parse(localStorage.getItem("rfz")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("rfz",JSON.stringify(S))}catch(e){}};
+const byId=Object.fromEntries(L.map(l=>[l.id,l]));
+const done=id=>S[id]&&S[id].q&&S[id].f;
+const app=document.getElementById("app");
+const prog=()=>{document.getElementById("prog").textContent=`${L.filter(l=>done(l.id)).length} of ${L.length} sample lessons done`};
+
+function toc(cur){
+  let h=`<a class="brand" href="#home">Rust <span>from zero</span></a><div class="prog" id="prog"></div><ol><li class="intro"><a href="#home"${cur?"":' style="color:var(--rust);font-weight:700"'}>Introduction</a></li>`;
+  M.forEach((m,i)=>{h+=`<li class="m"><b>${i+1}.</b>${m[0]}</li>`;
+    m[2].forEach(x=>{const l=byId[x];
+      if(!l){const [n,...t]=x.split(" ");h+=`<li class="l"><span>${n} ${t.join(" ")}</span></li>`}
+      else h+=`<li class="l"><a href="#${l.id}" class="${l===cur?"cur ":""}${done(l.id)?"d":""}">${l.num} ${l.title}</a></li>`})});
+  document.getElementById("toc").innerHTML=h+"</ol>";
+}
+
+function home(){
+  const next=L.find(l=>!done(l.id))||L[0];
+  app.innerHTML=`<h1>Rust from zero</h1>
+  <p>This is a course for people who have <b>never programmed before</b>, using Rust as their first language. You don't need to know what a compiler or a terminal is yet; that's where we start.</p>
+  <p>Each lesson explains one idea in plain words, shows a small program you can run in your browser, and ends with two quick checks: a question, and a line of code to fix. Rust's compiler is strict, so you'll see a lot of its error messages. Here they are treated as a teacher, not as failure.</p>
+  <p><a class="btn" style="display:inline-flex;align-items:center;color:#fff;text-decoration:none" href="#${next.id}">${L.some(l=>S[l.id])?"Continue":"Start"} with ${next.num} ${next.title}</a></p>
+  <h2>What you'll have at the end</h2>
+  <p>A to-do list app that runs in the terminal, written by you:</p>
+<pre><span class="c">$</span> todo add "buy milk"
+<span class="ok2">Added</span> task 1
+<span class="c">$</span> todo list
+  1  [ ] buy milk
+<span class="c">$</span> todo done 1
+<span class="ok2">Done</span>: buy milk</pre>
+  <h2>The course map</h2>
+  <p>Eleven modules, about 48 hours in total. Each one uses everything before it. Four sample lessons are open in this prototype; they're marked in the contents on the left.</p>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Module</th><th>After it, you can</th></tr></thead><tbody>
+  ${M.map((m,i)=>`<tr><td>${i+1}</td><td>${m[0]}</td><td>${m[1]}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function lesson(l){
+  const i=L.indexOf(l),prev=L[i-1],nxt=L[i+1];
+  const st=S[l.id]||{};
+  const play="https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&code="+encodeURIComponent(l.code);
+  app.innerHTML=`<div class="crumbs">Module ${l.num.split(".")[0]}: ${M[+l.num.split(".")[0]-1][0]}</div>
+    <h1>${l.num} ${l.title}</h1>
+    ${l.explain}
+    <h3>Example</h3>
+    <div class="codewrap"><pre id="ex" contenteditable="plaintext-only" spellcheck="false" aria-label="Example code, editable">${hl(l.code)}</pre><div class="tools"><button id="copy">Copy</button><button id="reset" hidden>Reset</button><button id="run" class="run">Run ▶</button></div></div>
+    <p class="out">You can edit the code above and run it again.</p>
+    <div id="res" class="res" aria-live="polite" hidden></div>
+    <h2>Check yourself</h2>
+    <section class="box"><header>Question<small>${st.q?"Answered":"Pick one"}</small></header><div><p>${l.quiz.q}</p>${l.quiz.code?`<pre>${hl(l.quiz.code)}</pre>`:""}
+      <div class="opts" id="opts">${l.quiz.opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div>
+      <p class="fb" id="qfb" aria-live="polite"></p></div></section>
+    <section class="box"><header>Fix the code<small>Type what goes in the blank</small></header><div><p>${l.fill.q}</p><pre>${hl(l.fill.code)}</pre>
+      <form class="fill" id="fill"><label for="ans">Blank =</label><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" value="${st.f?esc(l.fill.a[0]):""}"><button class="btn" type="submit">Check</button></form>
+      <p class="fb" id="ffb" aria-live="polite"></p></div></section>
+    <nav class="pn">${prev?`<a href="#${prev.id}"><small>Previous</small>${prev.num} ${prev.title}</a>`:`<a href="#home"><small>Previous</small>Introduction</a>`}
+      ${nxt?`<a class="nx" href="#${nxt.id}"><small>Next sample</small>${nxt.num} ${nxt.title}</a>`:`<a class="nx" href="#home"><small>Back to</small>Introduction</a>`}</nav>`;
+
+  const qfb=document.getElementById("qfb"),ffb=document.getElementById("ffb");
+  const showQ=j=>{
+    document.querySelectorAll(".opt").forEach(b=>{b.classList.remove("right","wrong");const k=+b.dataset.j;if(k===l.quiz.a&&j===l.quiz.a)b.classList.add("right");else if(k===j)b.classList.add("wrong")});
+    const ok=j===l.quiz.a;qfb.className="fb "+(ok?"ok":"no");
+    qfb.textContent=ok?"Correct. "+l.quiz.why:"Not quite. Have another look at the explanation and try again.";
+  };
+  if(st.q)showQ(l.quiz.a);
+  document.getElementById("opts").addEventListener("click",e=>{
+    const b=e.target.closest(".opt");if(!b)return;const j=+b.dataset.j;showQ(j);
+    if(j===l.quiz.a){S[l.id]={...S[l.id],q:1};save();prog()}
+  });
+  if(st.f){ffb.className="fb ok";ffb.textContent="Compiles. "+l.fill.why}
+  document.getElementById("fill").addEventListener("submit",e=>{
+    e.preventDefault();const v=document.getElementById("ans").value.trim().replace(/[()!]/g,"");
+    const ok=l.fill.a.includes(v);ffb.className="fb "+(ok?"ok":"no");
+    ffb.textContent=ok?"Compiles. "+l.fill.why:v?`The compiler still complains with "${v}". Hint: re-read the explanation above.`:"Type your answer in the box first.";
+    if(ok){S[l.id]={...S[l.id],f:1};save();prog()}
+  });
+  const ex=document.getElementById("ex"),res=document.getElementById("res"),run=document.getElementById("run"),reset=document.getElementById("reset");
+  ex.addEventListener("input",()=>{reset.hidden=false});
+  reset.addEventListener("click",()=>{ex.innerHTML=hl(l.code);reset.hidden=true;res.hidden=true});
+  run.addEventListener("click",async()=>{
+    const code=ex.innerText;res.hidden=false;res.className="res";res.innerHTML='<div class="rh">Compiling and running…</div>';run.disabled=true;
+    try{
+      const r=await fetch("https://play.rust-lang.org/execute",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({channel:"stable",mode:"debug",edition:"2021",crateType:"bin",tests:false,backtrace:false,code})});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const j=await r.json();
+      const err=(j.stderr||"").split("\n").filter(x=>!/^\s*(Compiling|Finished|Running) /.test(x)).join("\n").trim();
+      res.className="res "+(j.success?"good":"fail");
+      res.innerHTML=j.success?`<div class="rh">Output</div><pre>${esc(j.stdout||"(nothing printed)")}</pre>${err?`<div class="rh">Messages</div><pre>${esc(err)}</pre>`:""}`
+        :`<div class="rh">The compiler stopped. Read its message: it usually says exactly what to fix.</div><pre>${esc(err||j.stdout||"")}</pre>`;
+    }catch(e){
+      res.className="res fail";
+      res.innerHTML=`<div class="rh">Couldn't reach the Rust Playground from here. You can <a href="https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&code=${encodeURIComponent(code)}" target="_blank" rel="noopener">open this code in the Playground</a> instead.</div>`;
+    }finally{run.disabled=false}
+  });
+  document.getElementById("copy").addEventListener("click",async e=>{
+    try{await navigator.clipboard.writeText(ex.innerText);e.target.textContent="Copied"}catch(err){e.target.textContent="Select and copy"}
+    setTimeout(()=>e.target.textContent="Copy",1600);
+  });
+}
+
+function route(){
+  const l=byId[location.hash.slice(1)];
+  toc(l);l?lesson(l):home();prog();document.body.classList.remove("open");document.getElementById("menu").setAttribute("aria-expanded","false");window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+document.getElementById("menu").addEventListener("click",e=>{const o=document.body.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",String(o))});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("open")});
+route();
+}
+</script>
+</body>
+</html>
