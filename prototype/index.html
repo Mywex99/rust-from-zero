@@ -33,6 +33,11 @@ aside .l a,aside .l span{display:block;padding:4px 22px 4px 46px;color:var(--ink
 aside .l span{color:var(--mute)}
 aside .l a.cur{color:var(--rust);font-weight:700}
 aside .l a.d::after{content:" ✓";color:var(--ok)}
+aside .m{display:flex;gap:8px;align-items:baseline}aside .m i{margin-left:auto;white-space:nowrap;font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}aside .m i.all{color:var(--ok)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.meter b{display:block;height:100%;background:var(--ok);transition:width .3s}
+.finish{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin:30px 0 0}
+.finish.on{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}.finish p{margin:0}.finish .ghost{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--link);cursor:pointer;text-decoration:underline}
 aside .intro a{display:block;padding:4px 22px;color:var(--ink)}
 .bar{display:none}
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:5;transform:translateX(-100%);transition:transform .2s}
@@ -94,7 +99,7 @@ td:first-child{color:var(--rust);font-weight:700;width:2.5em}
 <div class="shell">
 <aside id="toc"></aside>
 <main><div class="page" id="app"></div>
-<p class="proto page">Your progress is saved only in this browser.</p></main>
+<p class="proto page">Your progress is saved in this browser on this device. Another browser, another computer or a private window starts fresh.</p></main>
 </div>
 <script src="lessons/m01.js"></script>
 <script src="lessons/m02.js"></script>
@@ -141,13 +146,16 @@ let S={};
 try{S=JSON.parse(localStorage.getItem("rfz")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("rfz",JSON.stringify(S))}catch(e){}};
 const byId=Object.fromEntries(L.map(l=>[l.id,l]));
-const done=id=>S[id]&&S[id].q&&S[id].f;
+const done=id=>!!(S[id]&&(S[id].d||(S[id].q&&S[id].f)));
 const app=document.getElementById("app");
-const prog=()=>{document.getElementById("prog").textContent=`${L.filter(l=>done(l.id)).length} of ${L.length} lessons done`};
+const nDone=()=>L.filter(l=>done(l.id)).length;
+const prog=()=>{const n=nDone();document.getElementById("prog").innerHTML=`${n} of ${L.length} lessons done<div class="meter" aria-hidden="true"><b style="width:${Math.round(100*n/L.length)}%"></b></div>`};
+const nextUp=()=>{const last=byId[S._last];if(last&&!done(last.id))return last;const i=last?L.indexOf(last):-1;return L.slice(i+1).find(l=>!done(l.id))||L.find(l=>!done(l.id))||null};
 
 function toc(cur){
   let h=`<a class="brand" href="#home">Rust <span>from zero</span></a><div class="prog" id="prog"></div><ol><li class="intro"><a href="#home"${cur?"":' style="color:var(--rust);font-weight:700"'}>Introduction</a></li>`;
-  M.forEach((m,i)=>{h+=`<li class="m"><b>${i+1}.</b>${m[0]}</li>`;
+  M.forEach((m,i)=>{const ls=m[2].map(([x])=>byId[x]).filter(Boolean),k=ls.filter(l=>done(l.id)).length;
+    h+=`<li class="m"><b>${i+1}.</b>${m[0]}${ls.length?`<i class="${k===ls.length?"all":""}">${k}/${ls.length}</i>`:""}</li>`;
     m[2].forEach(([x,t])=>{const l=byId[x];
       if(!l){h+=`<li class="l"><span>${t}</span></li>`}
       else h+=`<li class="l"><a href="#${l.id}" class="${l===cur?"cur ":""}${done(l.id)?"d":""}">${l.num} ${l.title}</a></li>`})});
@@ -155,11 +163,13 @@ function toc(cur){
 }
 
 function home(){
-  const next=L.find(l=>!done(l.id))||L[0];
+  const next=nextUp(),n=nDone(),started=n>0||!!S._last;
   app.innerHTML=`<h1>Rust from zero</h1>
   <p>This is a course for people who have <b>never programmed before</b>, using Rust as their first language. You don't need to know what a compiler or a terminal is yet; that's where we start.</p>
   <p>Each lesson explains one idea in plain words, shows a small program you can run in your browser, and ends with two quick checks: a question, and a line of code to fix. Rust's compiler is strict, so you'll see a lot of its error messages. Here they are treated as a teacher, not as failure.</p>
-  <p><a class="btn" style="display:inline-flex;align-items:center;color:#fff;text-decoration:none" href="#${next.id}">${L.some(l=>S[l.id])?"Continue":"Start"} with ${next.num} ${next.title}</a></p>
+  ${started?`<p><b>Your progress:</b> ${n} of ${L.length} lessons done.</p><div class="meter" style="max-width:420px;height:8px;margin-bottom:16px"><b style="width:${Math.round(100*n/L.length)}%"></b></div>`:""}
+  <p>${next?`<a class="btn" style="display:inline-flex;align-items:center;color:#fff;text-decoration:none" href="#${next.id}">${started?"Continue":"Start"} with ${next.num} ${next.title}</a>`:`<b>You've finished every lesson.</b> Well done.`}</p>
+  ${started?`<p style="font-size:15px;color:var(--mute)">A lesson counts as done when you answer its question and fill its blank, or press "Mark as done" at the bottom. <button class="linkbtn" id="wipe">Reset my progress</button></p>`:""}
   <h2>What you'll have at the end</h2>
   <p>A to-do list app that runs in the terminal, written by you:</p>
 <pre><span class="c">$</span> todo add "buy milk"
@@ -172,11 +182,13 @@ function home(){
   <p>Eleven modules, about 48 hours in total. Each one uses everything before it. All ${L.length} lessons are in the contents on the left. Each one has a small exercise to do on your own computer.</p>
   <div class="scroll"><table><thead><tr><th>#</th><th>Module</th><th>After it, you can</th></tr></thead><tbody>
   ${M.map((m,i)=>`<tr><td>${i+1}</td><td>${m[0]}</td><td>${m[1]}</td></tr>`).join("")}</tbody></table></div>`;
+  const w=document.getElementById("wipe");
+  if(w)w.addEventListener("click",()=>{if(confirm("Forget which lessons you have finished? This can't be undone.")){S={};save();route()}});
 }
 
 function lesson(l){
   const i=L.indexOf(l),prev=L[i-1],nxt=L[i+1];
-  const st=S[l.id]||{};
+  const st=S[l.id]||{};S._last=l.id;save();
   const play="https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&code="+encodeURIComponent(l.code);
   app.innerHTML=`<div class="crumbs">Module ${l.num.split(".")[0]}: ${M[+l.num.split(".")[0]-1][0]}</div>
     <h1>${l.num} ${l.title}</h1>
@@ -193,10 +205,19 @@ function lesson(l){
     <section class="box"><header>Fix the code<small>Type what goes in the blank</small></header><div><p>${l.fill.q}</p><pre>${hl(l.fill.code)}</pre>
       <form class="fill" id="fill"><label for="ans">Blank =</label><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" value="${st.f?esc(l.fill.a[0]):""}"><button class="btn" type="submit">Check</button></form>
       <p class="fb" id="ffb" aria-live="polite"></p></div></section>
+    <div class="finish" id="finish" aria-live="polite"></div>
     <nav class="pn">${prev?`<a href="#${prev.id}"><small>Previous</small>${prev.num} ${prev.title}</a>`:`<a href="#home"><small>Previous</small>Introduction</a>`}
       ${nxt?`<a class="nx" href="#${nxt.id}"><small>Next</small>${nxt.num} ${nxt.title}</a>`:`<a class="nx" href="#home"><small>Back to</small>Introduction</a>`}</nav>`;
 
   app.querySelectorAll("pre.rs").forEach(p=>{p.innerHTML=hl(p.textContent)});
+  const fin=document.getElementById("finish");
+  const showFin=()=>{const d=done(l.id);fin.className="finish"+(d?" on":"");
+    fin.innerHTML=d?`<p><b style="color:var(--ok)">✓ Lesson done.</b> ${nxt?`Next up: <a href="#${nxt.id}">${nxt.num} ${nxt.title}</a>`:"That was the last one."}</p><button class="btn ghost" id="mark">Mark as not done</button>`
+      :`<p>Answer the question and fill the blank to finish this lesson, or mark it done yourself.</p><button class="btn" id="mark">Mark as done</button>`;
+    document.getElementById("mark").addEventListener("click",()=>{S[l.id]=done(l.id)?{d:0}:{...S[l.id],d:1};save();toc(l);prog();showFin()});
+  };
+  const changed=()=>{save();toc(l);prog();showFin()};
+  showFin();
   const qfb=document.getElementById("qfb"),ffb=document.getElementById("ffb");
   const showQ=j=>{
     document.querySelectorAll(".opt").forEach(b=>{b.classList.remove("right","wrong");const k=+b.dataset.j;if(k===l.quiz.a&&j===l.quiz.a)b.classList.add("right");else if(k===j)b.classList.add("wrong")});
@@ -206,14 +227,14 @@ function lesson(l){
   if(st.q)showQ(l.quiz.a);
   document.getElementById("opts").addEventListener("click",e=>{
     const b=e.target.closest(".opt");if(!b)return;const j=+b.dataset.j;showQ(j);
-    if(j===l.quiz.a){S[l.id]={...S[l.id],q:1};save();prog()}
+    if(j===l.quiz.a){S[l.id]={...S[l.id],q:1};changed()}
   });
   if(st.f){ffb.className="fb ok";ffb.textContent="Compiles. "+l.fill.why}
   document.getElementById("fill").addEventListener("submit",e=>{
     e.preventDefault();const v=document.getElementById("ans").value.trim().replace(/[()!]/g,"");
     const ok=l.fill.a.includes(v);ffb.className="fb "+(ok?"ok":"no");
     ffb.textContent=ok?"Compiles. "+l.fill.why:v?`The compiler still complains with "${v}". Hint: re-read the explanation above.`:"Type your answer in the box first.";
-    if(ok){S[l.id]={...S[l.id],f:1};save();prog()}
+    if(ok){S[l.id]={...S[l.id],f:1};changed()}
   });
   const ex=document.getElementById("ex"),res=document.getElementById("res"),run=document.getElementById("run"),reset=document.getElementById("reset");
   ex.addEventListener("input",()=>{reset.hidden=false});
